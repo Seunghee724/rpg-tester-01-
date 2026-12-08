@@ -13,7 +13,40 @@ h1{margin:0;font-size:26px}h2{font-size:18px;margin:0 0 14px;color:var(--gold)}.
 .arena{text-align:center;padding:24px 12px}.monster{font-size:64px;margin:10px}.enemyname{font-size:22px;font-weight:700}.muted{color:var(--muted);font-size:14px}.actions{display:flex;gap:10px;flex-wrap:wrap}
 button{border:0;border-radius:10px;padding:13px 18px;font-size:15px;font-weight:700;cursor:pointer;background:var(--gold);color:#222b38;flex:1;min-width:110px}button.secondary{background:#34445d;color:#eef3fb}button.statup{background:#294b40;color:#c9ffe0;min-width:0;padding:10px 12px}button:disabled{opacity:.4;cursor:not-allowed}
 #log{min-height:120px;max-height:220px;overflow:auto;line-height:1.7;color:#d5dfed}.logline{border-bottom:1px solid #ffffff12;padding:4px 0}.win{color:var(--green)}.loss{color:var(--red)}.miss{color:#b8a6ff}.alloc{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.allocitem{background:#111a29;border-radius:10px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}.allocitem small{display:block;color:var(--muted)}
-@media(max-width:600px){body{padding:14px}.stats{grid-template-columns:repeat(2,1fr)}.panel{padding:16px}.alloc{grid-template-columns:1fr}}
+@media(max-width:600px){
+*{-webkit-tap-highlight-color:transparent}
+body{padding:10px 10px calc(128px + env(safe-area-inset-bottom))}
+main{max-width:520px}
+.top{gap:6px;align-items:flex-start}
+h1{font-size:21px}
+.patch{font-size:10px}
+.panel{padding:13px;margin:10px 0;border-radius:13px}
+h2{font-size:16px;margin-bottom:10px}
+.stats{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.stat{padding:7px 4px;text-align:center;min-width:0}
+.stat small{font-size:10px;white-space:nowrap}
+.stat strong{font-size:13px;white-space:nowrap}
+.stat .bar{height:5px;margin-top:4px}
+body>main>section:first-of-type{position:fixed;z-index:20;left:8px;right:8px;bottom:calc(6px + env(safe-area-inset-bottom));margin:0;padding:9px 8px;background:#172235f5;backdrop-filter:blur(12px);box-shadow:0 0 24px #0009}
+body>main>section:first-of-type h2{display:none}
+body>main>section:first-of-type>p{font-size:10px;line-height:1.3;margin:7px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arena{padding:18px 10px}
+.monster{font-size:54px;margin:6px}
+.enemyname{font-size:20px}
+.muted{font-size:12px}
+.actions{gap:7px}
+button{min-width:0;padding:12px 8px;font-size:13px}
+.alloc{grid-template-columns:1fr;gap:7px}
+.allocitem{padding:9px}
+#log{min-height:70px;max-height:150px;font-size:13px}
+}
+@media(max-width:380px){
+body{padding-left:7px;padding-right:7px}
+.stat{padding:6px 2px}
+.stat small{font-size:9px}
+.stat strong{font-size:12px}
+body>main>section:first-of-type{left:5px;right:5px}
+}
 </style>
 </head>
 <body><main>

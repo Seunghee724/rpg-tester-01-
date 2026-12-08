@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RPG Tester_01</title>
+<style>
+:root{color-scheme:dark;--bg:#101522;--panel:#1b2638;--line:#34445d;--gold:#f5c76b;--muted:#aab6c8;--red:#f07878;--green:#79d6a1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#263653,#101522 55%);font-family:system-ui,sans-serif;color:#eef3fb;min-height:100vh;padding:24px}
+main{max-width:760px;margin:auto}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.patch{color:var(--gold);font-size:13px}.panel{background:#1b2638eF;border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 12px 30px #0004}
+h1{margin:0;font-size:26px}h2{font-size:18px;margin:0 0 14px;color:var(--gold)}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{background:#111a29;padding:12px;border-radius:10px}.stat small{display:block;color:var(--muted)}.stat strong{font-size:19px}
+.bar{height:9px;background:#0c1320;border-radius:9px;overflow:hidden;margin-top:7px}.fill{height:100%;background:var(--green);width:100%;transition:width .25s}.enemybar{background:var(--red)}
+.arena{text-align:center;padding:24px 12px}.monster{font-size:64px;margin:10px}.enemyname{font-size:22px;font-weight:700}.muted{color:var(--muted);font-size:14px}.actions{display:flex;gap:10px;flex-wrap:wrap}
+button{border:0;border-radius:10px;padding:13px 18px;font-size:15px;font-weight:700;cursor:pointer;background:var(--gold);color:#222b38;flex:1;min-width:120px}button.secondary{background:#34445d;color:#eef3fb}button:disabled{opacity:.4;cursor:not-allowed}
+#log{min-height:120px;max-height:220px;overflow:auto;line-height:1.7;color:#d5dfed}.logline{border-bottom:1px solid #ffffff12;padding:4px 0}.win{color:var(--green)}.loss{color:var(--red)}
+@media(max-width:520px){body{padding:14px}.stats{grid-template-columns:repeat(2,1fr)}.panel{padding:16px}}
+</style>
+</head>
+<body><main>
+<header class="top"><div><h1>⚔️ RPG Tester_01</h1><div class="muted">마왕을 향한 열 번의 전투</div></div><div class="patch">PATCH 261208</div></header>
+<section class="panel"><h2>용사 상태</h2><div class="stats">
+<div class="stat"><small>레벨</small><strong id="level">1</strong></div>
+<div class="stat"><small>체력 HP</small><strong id="hp">100 / 100</strong><div class="bar"><div id="hpbar" class="fill"></div></div></div>
+<div class="stat"><small>공격력</small><strong id="atk">15</strong></div>
+<div class="stat"><small>경험치 EXP</small><strong id="exp">0 / 30</strong></div>
+</div><p class="muted">물약 <b id="potions">3</b>개 · 전투 진행 <b id="round">1 / 10</b></p></section>
+<section class="panel arena"><div class="muted" id="battlelabel">BATTLE 1 / 10</div><div class="monster" id="monster">🐺</div><div class="enemyname" id="enemy">숲의 늑대</div><div class="muted" id="enemyinfo">위협적인 울음소리가 들린다.</div><div class="bar" style="max-width:360px;margin:14px auto"><div id="enemybar" class="fill enemybar"></div></div><div class="muted" id="enemyhp">HP 35 / 35</div></section>
+<section class="panel"><h2>행동 선택</h2><div class="actions"><button id="attack">⚔️ 공격</button><button id="potion" class="secondary">🧪 물약 사용</button><button id="restart" class="secondary">처음부터</button></div></section>
+<section class="panel"><h2>전투 기록</h2><div id="log" aria-live="polite"><div class="logline">모험이 시작되었다. 첫 번째 몬스터를 쓰러뜨리자!</div></div></section>
+</main>
+<script>
+const monsters=[
+{name:"숲의 늑대",emoji:"🐺",hp:35,atk:7,xp:18},
+{name:"고블린 전사",emoji:"👺",hp:48,atk:9,xp:22},
+{name:"동굴 박쥐",emoji:"🦇",hp:62,atk:11,xp:26},
+{name:"해골 기사",emoji:"💀",hp:78,atk:13,xp:30},
+{name:"오크 대장",emoji:"👹",hp:95,atk:15,xp:35},
+{name:"독거미 여왕",emoji:"🕷️",hp:115,atk:17,xp:40},
+{name:"검은 마법사",emoji:"🧙",hp:138,atk:20,xp:45},
+{name:"지옥의 수문장",emoji:"😈",hp:165,atk:23,xp:55},
+{name:"마왕의 친위대장",emoji:"🐉",hp:200,atk:26,xp:65},
+{name:"마왕",emoji:"👑",hp:280,atk:30,xp:100}
+];
+let p,enemy,index,ended;
+const $=id=>document.getElementById(id);
+function start(){p={level:1,max:100,hp:100,atk:15,exp:0,potions:3};index=0;ended=false;log("모험이 시작되었다. 열 번의 전투에서 승리하고 마왕을 쓰러뜨려라!");loadEnemy();render()}
+function log(t,cls=""){const d=document.createElement("div");d.className="logline "+cls;d.textContent=t;$("log").prepend(d)}
+function loadEnemy(){enemy={...monsters[index],current:monsters[index].hp};$("battlelabel").textContent="BATTLE "+(index+1)+" / 10";$("monster").textContent=enemy.emoji;$("enemy").textContent=enemy.name;$("enemyinfo").textContent=index===9?"최종 결전! 마왕이 모습을 드러냈다.":"몬스터가 길을 막아섰다. 승리하고 경험치를 얻자.";render()}
+function render(){$("level").textContent=p.level;$("hp").textContent=p.hp+" / "+p.max;$("hpbar").style.width=(p.hp/p.max*100)+"%";$("atk").textContent=p.atk;$("exp").textContent=p.exp+" / "+(p.level*30);$("potions").textContent=p.potions;$("round").textContent=Math.min(index+1,10)+" / 10";if(enemy){$("enemyhp").textContent="HP "+Math.max(0,enemy.current)+" / "+enemy.hp;$("enemybar").style.width=(Math.max(0,enemy.current)/enemy.hp*100)+"%"}$("attack").disabled=ended;$("potion").disabled=ended||p.potions<=0||p.hp===p.max}
+function enemyTurn(){if(enemy.current<=0)return;const dmg=Math.max(1,enemy.atk-Math.floor(p.level/3));p.hp=Math.max(0,p.hp-dmg);log(enemy.name+"의 반격! "+dmg+" 피해를 입었다.", "loss");if(p.hp<=0){ended=true;log("용사가 쓰러졌다. 처음부터 다시 도전할 수 있다.","loss")}render()}
+function victory(){log(enemy.name+" 처치! 경험치 "+enemy.xp+" 획득!", "win");p.exp+=enemy.xp;while(p.exp>=p.level*30){p.exp-=p.level*30;p.level++;p.max+=20;p.hp=Math.min(p.max,p.hp+30);p.atk+=5;log("레벨 업! Lv."+p.level+" · 최대 HP +20 · 공격력 +5","win")}index++;if(index>=10){ended=true;log("마왕을 쓰러뜨렸다! 세상에 평화가 찾아왔다. 최종 승리!","win");$("monster").textContent="🏆";$("enemy").textContent="QUEST CLEAR";$("enemyinfo").textContent="열 번의 전투를 모두 승리했습니다."}else{loadEnemy()}render()}
+$("attack").onclick=()=>{if(ended)return;const dmg=p.atk+Math.floor(Math.random()*6);enemy.current-=dmg;log("용사의 공격! "+dmg+" 피해를 주었다.");if(enemy.current<=0)victory();else{enemyTurn();render()}};
+$("potion").onclick=()=>{if(ended||p.potions<=0||p.hp===p.max)return;const heal=Math.min(40,p.max-p.hp);p.hp+=heal;p.potions--;log("물약을 사용했다. HP "+heal+" 회복!","win");enemyTurn();render()};
+$("restart").onclick=()=>{if(confirm("처음부터 다시 시작할까요?")){ $("log").innerHTML="";start()}};
+start();
+</script></body></html>

@@ -29,6 +29,10 @@ body.low-health #damageVignette{opacity:1}
 body.dead main{filter:grayscale(1);transition:filter .6s ease}
 #deathOverlay{display:none;position:fixed;inset:0;z-index:9500;pointer-events:none;background:rgba(115,115,115,.25)}
 body.dead #deathOverlay{display:block}
+/* 아이템 획득 시 화면 중앙 상단에 반짝이는 알림 */
+#itemPickupFx{position:fixed;z-index:9200;top:18%;left:50%;transform:translate(-50%,-12px) scale(.85);padding:12px 20px;border:1px solid #ffe7a0;border-radius:999px;background:rgba(28,35,48,.94);color:#fff2c2;font-weight:800;letter-spacing:.3px;box-shadow:0 0 0 0 rgba(255,213,100,0);opacity:0;pointer-events:none;white-space:nowrap}
+#itemPickupFx.show{animation:item-pickup-flash 1.15s ease-out}
+@keyframes item-pickup-flash{0%{opacity:0;transform:translate(-50%,-12px) scale(.82);box-shadow:0 0 0 0 rgba(255,213,100,0)}18%{opacity:1;transform:translate(-50%,0) scale(1.06);box-shadow:0 0 28px 8px rgba(255,213,100,.65)}42%{opacity:1;transform:translate(-50%,0) scale(1);box-shadow:0 0 18px 4px rgba(255,213,100,.38)}78%{opacity:1;box-shadow:0 0 24px 6px rgba(255,213,100,.48)}100%{opacity:0;transform:translate(-50%,-8px) scale(.96);box-shadow:0 0 0 0 rgba(255,213,100,0)}}
 @media(prefers-reduced-motion:reduce){#slashFx.play{animation-duration:.01ms}#damageVignette,body.dead main{transition:none}}
 @media(max-width:600px){
 *{-webkit-tap-highlight-color:transparent}
@@ -66,7 +70,7 @@ body>main>section:first-of-type{left:5px;right:5px}
 }
 </style>
 </head>
-<body><div id="damageVignette" aria-hidden="true"></div><div id="deathOverlay" aria-hidden="true"></div><main>
+<body><div id="damageVignette" aria-hidden="true"></div><div id="deathOverlay" aria-hidden="true"></div><div id="itemPickupFx" aria-live="polite" aria-atomic="true"></div><main>
 <header class="top"><div><h1>⚔️ RPG Tester_01</h1><div class="muted">마왕을 향한 열 번의 전투</div></div><div class="patch">PATCH 261208 · COMBAT UPDATE</div></header>
 <section class="panel"><h2>용사 상태</h2><div class="stats">
 <div class="stat"><small>레벨</small><strong id="level">1</strong></div>
@@ -74,7 +78,7 @@ body>main>section:first-of-type{left:5px;right:5px}
 <div class="stat"><small>공격력 ATK</small><strong id="atk">15</strong></div>
 <div class="stat"><small>방어력 DEF</small><strong id="def">3</strong></div>
 <div class="stat"><small>회피율 EVA</small><strong id="dodge">8%</strong></div>
-</div><p class="muted">경험치 <b id="exp">0 / 30</b> · 스탯 포인트 <b id="points">0</b> · 물약 <b id="potions">0</b>개 · 전투 <b id="round">1 / 10</b></p></section>
+</div><p class="muted">경험치 <b id="exp">0 / 30</b> · 스탯 포인트 <b id="points">0</b> · 🧪 보유 물약 <b id="potions" class="inventory-count">0</b>개 · 전투 <b id="round">1 / 10</b></p></section>
 <section class="panel" id="allocation" hidden><h2>✨ 레벨 업! 능력치를 올려주세요</h2><p class="muted">남은 스탯 포인트를 원하는 능력치에 투자하세요. 포인트를 모두 사용하면 다음 행동이 가능합니다.</p><div class="alloc">
 <div class="allocitem"><div><b>최대 체력 +10</b><small>현재 최대 HP: <span id="maxhpstat">100</span></small></div><button class="statup" id="uphp">+ 투자</button></div>
 <div class="allocitem"><div><b>공격력 +2</b><small>현재 공격력: <span id="atkstat">15</span></small></div><button class="statup" id="upatk">+ 투자</button></div>
@@ -102,6 +106,7 @@ let p,enemy,index,ended;
 const $=id=>document.getElementById(id);
 function start(){p={level:1,max:100,hp:100,atk:15,def:3,dodge:8,exp:0,potions:0,points:0};index=0;ended=false;$("allocation").hidden=true;log("모험이 시작되었다. 열 번의 전투에서 승리하고 마왕을 쓰러뜨려라!");loadEnemy();render()}
 function log(t,cls=""){const d=document.createElement("div");d.className="logline "+cls;d.textContent=t;$("log").prepend(d)}
+function showItemPickup(count){const fx=$("itemPickupFx");if(!fx)return;fx.textContent="✨ 🧪 물약 "+count+"개 획득!";fx.classList.remove("show");void fx.offsetWidth;fx.classList.add("show")}
 function loadEnemy(){enemy={...monsters[index],current:monsters[index].hp};$("battlelabel").textContent="BATTLE "+(index+1)+" / 10";$("monster").textContent=enemy.emoji;$("enemy").textContent=enemy.name;$("enemyinfo").textContent=index===9?"최종 결전! 마왕이 모습을 드러냈다.":"몬스터가 길을 막아섰다. 승리하고 경험치와 물약을 얻자.";render()}
 function render(){
 const hpRatio=p.max>0?p.hp/p.max:0;
@@ -116,7 +121,7 @@ const locked=ended||p.points>0;$("attack").disabled=locked;$("potion").disabled=
 }
 function spend(stat){if(p.points<=0)return;if(stat==="hp"){p.max+=10;p.hp=Math.min(p.max,p.hp+10);log("최대 HP +10, 현재 HP도 10 회복했다.","win")}if(stat==="atk"){p.atk+=2;log("공격력 +2!","win")}if(stat==="def"){p.def+=1;log("방어력 +1!","win")}if(stat==="dodge"){if(p.dodge>=50)return;p.dodge=Math.min(50,p.dodge+2);log("회피율 +2%!","win")}p.points--;render();if(p.points===0)log("능력치 배분 완료! 다시 전투할 수 있다.","win")}
 function enemyTurn(){if(enemy.current<=0||ended||p.points>0)return;if(Math.random()*100<p.dodge){log(enemy.name+"의 공격을 회피했다!","miss");return}const raw=Math.max(1,enemy.atk-Math.floor(p.level/3));const dmg=Math.max(1,raw-p.def);p.hp=Math.max(0,p.hp-dmg);log(enemy.name+"의 반격! 방어 적용 후 "+dmg+" 피해를 입었다.","loss");if(p.hp<=0){ended=true;log("용사가 쓰러졌다. 처음부터 다시 도전할 수 있다.","loss")}render()}
-function victory(){log(enemy.name+" 처치! 경험치 "+enemy.xp+" 획득!","win");p.exp+=enemy.xp;const drops=1+(Math.random()<0.25?1:0);p.potions+=drops;log("몬스터가 물약 "+drops+"개를 떨어뜨렸다!","win");while(p.exp>=p.level*30){p.exp-=p.level*30;p.level++;p.points+=3;p.max+=10;p.hp=Math.min(p.max,p.hp+20);log("레벨 업! Lv."+p.level+" · 스탯 포인트 3 획득 · 최대 HP +10","win")}index++;if(index>=10){ended=true;log("마왕을 쓰러뜨렸다! 세상에 평화가 찾아왔다. 최종 승리!","win");$("monster").textContent="🏆";$("enemy").textContent="QUEST CLEAR";$("enemyinfo").textContent="열 번의 전투를 모두 승리했습니다.";$("allocation").hidden=true}else if(p.points===0){loadEnemy()}render()}
+function victory(){log(enemy.name+" 처치! 경험치 "+enemy.xp+" 획득!","win");p.exp+=enemy.xp;const drops=1+(Math.random()<0.25?1:0);p.potions+=drops;showItemPickup(drops);log("몬스터가 물약 "+drops+"개를 떨어뜨렸다! (보유: "+p.potions+"개)","win");while(p.exp>=p.level*30){p.exp-=p.level*30;p.level++;p.points+=3;p.max+=10;p.hp=Math.min(p.max,p.hp+20);log("레벨 업! Lv."+p.level+" · 스탯 포인트 3 획득 · 최대 HP +10","win")}index++;if(index>=10){ended=true;log("마왕을 쓰러뜨렸다! 세상에 평화가 찾아왔다. 최종 승리!","win");$("monster").textContent="🏆";$("enemy").textContent="QUEST CLEAR";$("enemyinfo").textContent="열 번의 전투를 모두 승리했습니다.";$("allocation").hidden=true}else if(p.points===0){loadEnemy()}render()}
 function playSlash(){const fx=$("slashFx");if(!fx)return;fx.classList.remove("play");void fx.offsetWidth;fx.classList.add("play")}
 $("attack").onclick=()=>{if(ended||p.points>0)return;playSlash();const dmg=p.atk+Math.floor(Math.random()*6);enemy.current-=dmg;log("용사의 공격! "+dmg+" 피해를 주었다.");if(enemy.current<=0)victory();else{enemyTurn();render()}};
 $("potion").onclick=()=>{if(ended||p.points>0||p.potions<=0||p.hp===p.max)return;const heal=Math.min(40,p.max-p.hp);p.hp+=heal;p.potions--;log("물약을 사용했다. HP "+heal+" 회복!","win");enemyTurn();render()};
